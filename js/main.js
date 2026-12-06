@@ -87,7 +87,8 @@
     master=G.timeline();
     for(var j=cur+1;j<=k;j++){master.add(build(j));}
   }
-  btns.forEach(function(b){b.addEventListener('click',function(){goTo(+b.getAttribute('data-s'));});});
+  var userPicked=false;
+  btns.forEach(function(b){b.addEventListener('click',function(){userPicked=true;goTo(+b.getAttribute('data-s'));});});
   show(4);
 
   /* ---------- quote form ---------- */
@@ -116,6 +117,8 @@
     .to(['.h-lede','.h-ctas','.h-meta'],{opacity:1,y:0,duration:.7,stagger:.1},.45)
     .to('#builder',{opacity:1,y:0,duration:.8},.3)
     .call(function(){if(cur===0)goTo(4);},null,.9);
+  /* safety: never leave the wall unfinished if animation frames are throttled */
+  setTimeout(function(){if(!userPicked&&cur!==4){if(master){master.kill();master=null;}show(4);G.set('#builder',{opacity:1,y:0});}},10000);
 
   /* tape measure slides as you scroll */
   G.to(tapeIn,{x:-480,ease:'none',scrollTrigger:{trigger:'.tape-band',start:'top bottom',end:'bottom top',scrub:true}});
